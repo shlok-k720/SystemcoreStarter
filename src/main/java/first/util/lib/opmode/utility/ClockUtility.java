@@ -1,4 +1,4 @@
-package first.robot.opmode.base.utility;
+package first.util.lib.opmode.utility;
 
 import java.util.function.LongSupplier;
 import first.util.context.Context;

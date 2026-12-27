@@ -1,4 +1,4 @@
-package first.robot.opmode.base.utility;
+package first.util.lib.opmode.utility;
 
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
@@ -9,7 +9,7 @@ import first.util.context.Context;
 
 /**
  * Logs robot and match status: opmode, alliance, station, match time, voltage and brownout.
- * Registered automatically on every {@link first.robot.opmode.base.EnhancedOpMode}.
+ * Registered automatically on every {@link first.util.lib.opmode.EnhancedOpMode}.
  */
 public class StatusUtility implements OpModeUtility {
     private String opModeName;

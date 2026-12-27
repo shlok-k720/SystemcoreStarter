@@ -8,8 +8,8 @@ import org.wpilib.framework.OpModeRobot;
 import java.util.Objects;
 import java.util.Optional;
 
-import first.robot.opmode.base.EnhancedOpMode;
-import first.robot.opmode.base.utility.OpModeUtility;
+import first.util.lib.opmode.EnhancedOpMode;
+import first.util.lib.opmode.utility.OpModeUtility;
 
 public record Context(
         OpModeRobot robot,

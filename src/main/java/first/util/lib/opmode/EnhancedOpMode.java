@@ -1,4 +1,4 @@
-package first.robot.opmode.base;
+package first.util.lib.opmode;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -6,10 +6,10 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
-import first.robot.opmode.base.utility.ClockUtility;
-import first.robot.opmode.base.utility.LoopProfiler;
-import first.robot.opmode.base.utility.OpModeUtility;
-import first.robot.opmode.base.utility.StatusUtility;
+import first.util.lib.opmode.utility.ClockUtility;
+import first.util.lib.opmode.utility.LoopProfiler;
+import first.util.lib.opmode.utility.OpModeUtility;
+import first.util.lib.opmode.utility.StatusUtility;
 import first.util.context.Context;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.framework.OpModeRobot;

@@ -1,7 +1,7 @@
 package first.robot;
 
 
-import first.util.robot.Robot;
+import first.util.lib.robot.Robot;
 
 public class MainRobot extends Robot {
     public MainRobot() {
