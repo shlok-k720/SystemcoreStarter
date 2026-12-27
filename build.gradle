@@ -1,12 +1,39 @@
 plugins {
     id "java"
     id "application"
+    // Kotlin 2.5.0: first version line fully compatible with the Gradle
+    // 9.4.1 wrapper WPILib 2027 alpha-8 ships, and supports Java 25
+    // bytecode. Kotlin 2.3.x is only fully supported up to Gradle 9.3.0.
+    id "org.jetbrains.kotlin.jvm" version "2.5.0"
     id "org.wpilib.GradleRIO" version "2027.0.0-alpha-8"
 }
 
+kotlin {
+    jvmToolchain(25)
+}
+
 java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(25)
+    }
     sourceCompatibility = JavaVersion.VERSION_25
     targetCompatibility = JavaVersion.VERSION_25
+}
+
+// Kotlin and Java sources live together in src/main/java (and tests in
+// src/test/java), like the Biobuzz repo. The Kotlin plugin compiles .kt
+// files found there by default; this block makes the layout explicit and
+// keeps anyone from adding a separate src/main/kotlin folder. Note the
+// asymmetry: .java files in a kotlin folder would NOT be compiled.
+sourceSets {
+    main {
+        java.srcDirs = ['src/main/java']
+        kotlin.srcDirs = ['src/main/java']
+    }
+    test {
+        java.srcDirs = ['src/test/java']
+        kotlin.srcDirs = ['src/test/java']
+    }
 }
 
 def ROBOT_MAIN_CLASS = "first.Main"
@@ -21,15 +48,16 @@ deploy {
             // You can use getTeamOrDefault(team) instead of getTeamNumber if you
             // want to store a team number in this file.
             team = project.wpilib.getTeamNumber()
+
             // Use the default systemcore host name. This must be called after setting team
             // as happens on the line above
             useDefaultSystemcoreHostName()
+
             debug = project.wpilib.getDebugOrDefault(false)
 
             artifacts {
                 // First part is artifact name, 2nd is artifact type
                 // getTargetTypeClass is a shortcut to get the class type using a string
-
                 wpilibJava(getArtifactTypeClass('WPILibJavaArtifact')) {
                     // Set to true to use debug including JNI, which will drastically impact performance.
                     debugJni = false
@@ -55,6 +83,12 @@ wpi.java.runSimWithDebugJni = false
 // Set this to true to enable desktop support.
 def includeDesktopSupport = true
 
+// Required for kotlin-stdlib. The Gradle Plugin Portal resolves the Kotlin
+// plugin itself, but project dependencies need a repository declared here.
+repositories {
+    mavenCentral()
+}
+
 // Defining my dependencies. In this case, WPILib (+ friends), and vendor libraries.
 // Also defines JUnit 5.
 dependencies {
@@ -62,9 +96,13 @@ dependencies {
     implementation wpi.java.deps.wpilib()
     implementation wpi.java.vendor.java()
 
+    // No version: the Kotlin plugin supplies the stdlib version matching
+    // itself. Declared explicitly so the requirement is visible; the
+    // plugin would add it automatically either way.
+    implementation "org.jetbrains.kotlin:kotlin-stdlib"
+
     systemcoreDebug wpi.java.deps.wpilibJniDebug(wpi.platforms.systemcore)
     systemcoreDebug wpi.java.vendor.jniDebug(wpi.platforms.systemcore)
-
     systemcoreRelease wpi.java.deps.wpilibJniRelease(wpi.platforms.systemcore)
     systemcoreRelease wpi.java.vendor.jniRelease(wpi.platforms.systemcore)
 
