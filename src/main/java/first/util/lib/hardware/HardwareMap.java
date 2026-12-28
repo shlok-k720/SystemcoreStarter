@@ -1,6 +1,10 @@
 package first.util.lib.hardware;
 
+import com.revrobotics.spark.A301;
+
 import org.wpilib.hardware.bus.CANPort;
+
+import first.util.lib.a301.A301Config;
 import org.wpilib.hardware.imu.OnboardIMU;
 
 import java.util.HashMap;
@@ -17,6 +21,12 @@ import java.util.Objects;
  * lookup of the same name returns the same instance. Two objects for one
  * physical motor is a bug this class exists to prevent.
  *
+ * <p>Registration may also declare {@link HardwareChanger changers}:
+ * wiring configuration (inversion, idle mode, ...) declared next to the
+ * port and applied once, in order, when the device is first created by
+ * {@code get}. Mechanisms receive configured devices; they do not decide
+ * wiring configuration.
+ *
  * <p>Failures are loud and immediate: registering a name twice, or looking
  * up a name that was never registered, throws with the name in the
  * message. A robot program that starts with the wrong hardware map should
@@ -27,17 +37,23 @@ public abstract class HardwareMap {
     private static final class Entry<T, S> {
         private final Hardware<T, S> hardware;
         private final S port;
+        private final HardwareChanger<? super T>[] changers;
         private T instance;
 
-        Entry(Hardware<T, S> hardware, S port) {
+        Entry(Hardware<T, S> hardware, S port, HardwareChanger<? super T>[] changers) {
             this.hardware = hardware;
             this.port = port;
+            this.changers = changers;
         }
 
         T get() {
             if (instance == null) {
-                instance = Objects.requireNonNull(
+                T created = Objects.requireNonNull(
                         hardware.create(port), "hardware factory returned null");
+                for (HardwareChanger<? super T> changer : changers) {
+                    changer.apply(created);
+                }
+                instance = created;
             }
             return instance;
         }
@@ -45,10 +61,16 @@ public abstract class HardwareMap {
 
     private final Map<String, Entry<?, ?>> mappings = new HashMap<>();
 
-    protected <T, S> void register(String name, Hardware<T, S> hardware, S port) {
+    @SafeVarargs
+    protected final <T, S> void register(
+            String name, Hardware<T, S> hardware, S port,
+            HardwareChanger<? super T>... changers) {
         Objects.requireNonNull(name, "name");
         Objects.requireNonNull(hardware, "hardware");
-        if (mappings.putIfAbsent(name, new Entry<>(hardware, port)) != null) {
+        for (HardwareChanger<? super T> changer : changers) {
+            Objects.requireNonNull(changer, "changer");
+        }
+        if (mappings.putIfAbsent(name, new Entry<>(hardware, port, changers)) != null) {
             throw new IllegalArgumentException(
                     "Hardware name \"" + name + "\" is already registered");
         }
@@ -90,11 +112,14 @@ public abstract class HardwareMap {
         return mappings.containsKey(name);
     }
 
-    protected void registerA301(String name, CANPort port) {
-        register(name, Hardware.REV_A301, port);
+    protected void registerA301(String name, CANPort port, A301Config... changers) {
+        register(name, Hardware.REV_A301, port, changers);
     }
 
-    protected void registerOnboardIMU(String name, OnboardIMU.MountOrientation orientation) {
-        register(name, Hardware.ONBOARD_IMU, orientation);
+    @SafeVarargs
+    protected final void registerOnboardIMU(
+            String name, OnboardIMU.MountOrientation orientation,
+            HardwareChanger<? super OnboardIMU>... changers) {
+        register(name, Hardware.ONBOARD_IMU, orientation, changers);
     }
 }

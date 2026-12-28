@@ -23,16 +23,17 @@ Fix known layering problems and prove the skeleton:
 
 ## Phase 1 — A driving robot
 
-**Complete (2026-12-27).** Verified both teleops in the simulated Driver
-Station and gamepad input through to commanded wheel throttles. Unit tests
+**Complete (2026-12-27).** Verified the Java teleop in the simulated
+Driver Station and gamepad input through to commanded wheel throttles.
+(The Kotlin teleop example was removed by the owner; Kotlin remains
+supported for mechanisms and other code.) Unit tests
 cover wheel order, signs and desaturation without constructing motors.
 REVLib does not simulate A301 motion; physics is still Phase 5.
 
 1. `MainRobot` creates `RobotHardware`, `Controls` and `Drivetrain`. In
    `./gradlew run`, assign the driver gamepad to port **1** and enable
    `PrototypeTeleop`. Its `onStart` replaces the idle default with
-   `driveWithGamepad` for this opmode only. `Kotlin Prototype Teleop`
-   demonstrates registration only.
+   `driveWithGamepad` for this opmode only.
 2. The left stick drives forward/back and strafes; right stick right turns
    clockwise. `Gamepad` applies the 0.1 deadband once. `gamepadVelocities`
    maps the sticks to robot-relative `vx`, `vy` (m/s) and `omega` (rad/s).

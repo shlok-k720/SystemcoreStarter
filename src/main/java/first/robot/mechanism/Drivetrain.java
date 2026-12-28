@@ -16,7 +16,6 @@ import org.wpilib.math.kinematics.MecanumDriveKinematics;
 import org.wpilib.telemetry.TelemetryTable;
 
 import first.robot.constants.RobotHardware;
-import first.util.lib.a301.A301Config;
 import first.util.lib.hardware.HardwareMap;
 import first.util.lib.module.Module;
 
@@ -43,13 +42,11 @@ public class Drivetrain implements Module {
 
     public Drivetrain(HardwareMap hardwareMap, double periodSeconds) {
         this.periodSeconds = periodSeconds;
-        // Positive throttle drives each corner forward. Wiring team: adjust inversions, TODO-verify-on-blocks.
-        var left = new A301Config(false, A301.IdleMode.kCoast);
-        var right = new A301Config(true, A301.IdleMode.kCoast);
-        frontLeft = a301(RobotHardware.FRONT_LEFT, hardwareMap, left);
-        frontRight = a301(RobotHardware.FRONT_RIGHT, hardwareMap, right);
-        backLeft = a301(RobotHardware.BACK_LEFT, hardwareMap, left);
-        backRight = a301(RobotHardware.BACK_RIGHT, hardwareMap, right);
+        // Motors arrive configured (inversion/idle mode declared in RobotHardware).
+        frontLeft = hardwareMap.get(A301.class, RobotHardware.FRONT_LEFT);
+        frontRight = hardwareMap.get(A301.class, RobotHardware.FRONT_RIGHT);
+        backLeft = hardwareMap.get(A301.class, RobotHardware.BACK_LEFT);
+        backRight = hardwareMap.get(A301.class, RobotHardware.BACK_RIGHT);
         imu = hardwareMap.get(OnboardIMU.class, RobotHardware.IMU);
         setDefaultCommand(runRepeatedly(this::stop).named("Idle drivetrain"));
     }

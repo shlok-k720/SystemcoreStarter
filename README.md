@@ -29,10 +29,11 @@ Examples of each direction:
 - `first.robot.mechanism.Intake` — a Kotlin mechanism next to the Java
   `Drivetrain`. Java uses it as `new Intake(0.8)`, `intake.run()`,
   `intake.getPower()`.
-- `first.robot.opmode.tele.KotlinPrototypeTeleop` — a Kotlin opmode next
-  to the Java `PrototypeTeleop`. OpModes are discovered by runtime
-  package scanning, so Kotlin opmodes register the same way; verify it
-  appears in the Driver Station list in simulation before relying on it.
+- OpModes are discovered by runtime package scanning, so a Kotlin
+  opmode class registers the same way a Java one does, as long as it has
+  a public constructor taking the robot. The example teleop is Java
+  (`PrototypeTeleop`); add a Kotlin opmode beside it if your team wants
+  one, and verify it appears in the Driver Station list in simulation.
 - `IntakeTest.java` and `IntakeKotlinTest.kt` — one test in each
   language, in the same test folder.
 

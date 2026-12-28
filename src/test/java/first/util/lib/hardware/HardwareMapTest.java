@@ -23,6 +23,16 @@ class HardwareMapTest {
             }, 3);
         }
 
+        void registerWithChangers(AtomicInteger applications) {
+            register("changed", port -> new StringBuilder("device"),
+                    1,
+                    device -> {
+                        applications.incrementAndGet();
+                        device.append("-inverted");
+                    },
+                    device -> device.append("-coast"));
+        }
+
         void registerMotorAgain() {
             register("motor", port -> new StringBuilder(), 4);
         }
@@ -52,6 +62,18 @@ class HardwareMapTest {
     void duplicateRegistrationFails() {
         TestMap map = new TestMap();
         assertThrows(IllegalArgumentException.class, map::registerMotorAgain);
+    }
+
+    @Test
+    void changersApplyOnceInOrderAtFirstGet() {
+        TestMap map = new TestMap();
+        AtomicInteger applications = new AtomicInteger();
+        map.registerWithChangers(applications);
+        assertEquals(0, applications.get());
+        assertEquals("device-inverted-coast",
+                map.get(StringBuilder.class, "changed").toString());
+        map.get(StringBuilder.class, "changed");
+        assertEquals(1, applications.get());
     }
 
     @Test
