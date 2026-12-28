@@ -81,3 +81,44 @@ reasons below.
 ./gradlew test                        # Java and Kotlin tests
 ./gradlew run                         # simulation (2027; not simulateJava)
 ```
+
+## Library features: behavior, power, preflight
+
+Everything below lives in `first.util.lib`, touches no robot code, and is
+independently deletable. Java-first, with a Kotlin DSL beside each piece.
+
+**Behavior trees** (`behavior.tree`) — decide, then act. A tree ticks once
+per loop and runs as one Commands v3 command; leaf commands keep their own
+mechanism requirements.
+
+```java
+Command auto = Behavior.sequence(
+        Behavior.condition(intake::hasBall),
+        Behavior.command(shooter::spinUp),
+        Behavior.command(shooter::feed)).asCommand("Score");
+```
+
+Also: `selector`, `parallelAll`, `parallelAny`, `invert`, `retry`,
+`waitSeconds`, `action`. Sequence/selector remember progress while a child
+is RUNNING; they do not re-check earlier children each loop.
+
+**GOAP** (`behavior.goap`) — describe facts, actions (preconditions,
+effects, cost), and a goal; the planner finds the cheapest action sequence
+and replans from the live world after each action. Use it when the order of
+steps should adapt; use a plain sequence when it should not.
+
+**Streams** (`behavior.stream`) — a tiny pull-based reactive value:
+`Stream.source(...)`, `map`, `combine`, listeners on change, and
+`trigger(...)` / `waitUntil(...)` to connect a value to Commands v3.
+
+**Power** (`power.Power`) — brownout derating plus a priority current
+budget. Call `power.update()` each loop (voltage defaults to
+`RobotController.getBatteryVoltage()`), register loads with
+`power.load(name, priority, amps)`, and multiply outputs by
+`load.factor()` (already includes derating; do not also multiply by
+`power.derate()` on the same output). Defaults (11.5 V warn, 10.5 V critical, 60 A) are starting
+points to tune, not measurements.
+
+**Preflight** (`health.Preflight`) — named pass/warn/fail checks with one
+report: `new Preflight().check("battery", () -> volts > 12, "battery low").run()`.
+A throwing check fails with its exception instead of hiding the rest.

@@ -1,8 +1,11 @@
-# Behavior architectures (planned)
+# Behavior architectures
 
-Status: planned, not built. This document is the design intent so the rest
-of the starter is shaped to receive it. Nothing here ships until its phase
-in `roadmap.md`.
+Status: first slice built in `first.util.lib.behavior` (behavior trees,
+GOAP, streams), redesigned small for Commands v3 rather than ported from
+BehaviorArchitectures. Power/brownout (`first.util.lib.power`) and a small
+preflight checker (`first.util.lib.health`) landed with it. The design
+intent below still governs; actors, dataflow, and DSL/.auto were
+deliberately left out.
 
 ## Why this exists
 
