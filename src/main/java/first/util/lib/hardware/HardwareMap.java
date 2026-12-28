@@ -1,6 +1,7 @@
 package first.util.lib.hardware;
 
 import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.imu.OnboardIMU;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -91,5 +92,9 @@ public abstract class HardwareMap {
 
     protected void registerA301(String name, CANPort port) {
         register(name, Hardware.REV_A301, port);
+    }
+
+    protected void registerOnboardIMU(String name, OnboardIMU.MountOrientation orientation) {
+        register(name, Hardware.ONBOARD_IMU, orientation);
     }
 }

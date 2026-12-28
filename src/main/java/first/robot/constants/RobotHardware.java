@@ -1,6 +1,7 @@
 package first.robot.constants;
 
 import org.wpilib.hardware.bus.CANPort;
+import org.wpilib.hardware.imu.OnboardIMU;
 
 import first.util.lib.hardware.HardwareMap;
 
@@ -21,6 +22,7 @@ public class RobotHardware extends HardwareMap {
     public static final String FRONT_RIGHT = "frontRight";
     public static final String BACK_LEFT = "backLeft";
     public static final String BACK_RIGHT = "backRight";
+    public static final String IMU = "imu";
 
     public RobotHardware() {
         // TODO-measure: example ports only; match these to your wiring.
@@ -28,5 +30,8 @@ public class RobotHardware extends HardwareMap {
         registerA301(FRONT_RIGHT, CANPort.CAN_D1);
         registerA301(BACK_LEFT, CANPort.CAN_D2);
         registerA301(BACK_RIGHT, CANPort.CAN_D3);
+
+        // Match this to how the Systemcore is mounted.
+        registerOnboardIMU(IMU, OnboardIMU.MountOrientation.FLAT);
     }
 }
