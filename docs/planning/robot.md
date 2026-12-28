@@ -20,6 +20,7 @@ Assumed devices, and only these:
 | Device | Count | Role in the starter |
 | --- | --- | --- |
 | REV A301 | 4 | Mecanum drive motors: frontLeft, frontRight, backLeft, backRight |
+| Systemcore onboard IMU | 1 | Heading; match the `FLAT` example in `RobotHardware` to the actual mount |
 | Gamepad | 1 (driver) | Teleop drive input; a second operator gamepad is a controls-package addition, not assumed |
 | Pinpoint odometry computer | 0 or 1 | Optional pose source for the localization example; code must run without it in sim |
 | Camera (AprilTag / Limelight) | 0 | Not assumed. Vision wiring is planned structure, not example code, until there is a season reason to include it |
@@ -44,7 +45,7 @@ Planned drivetrain responsibilities, in dependency order:
    corner forward). Sign conventions are verified on hardware and in sim,
    never assumed from another codebase.
 2. **Kinematics.** `MecanumDriveKinematics` with wheel positions from
-   robot constants (track width, wheelbase, wheel radius), desaturation so
+   robot constants (track width and wheelbase), desaturation so
    combined translation-plus-rotation commands scale instead of clipping
    one wheel.
 3. **Drive methods.** Robot-relative drive (forward/strafe/rotation) and
@@ -57,8 +58,9 @@ Planned drivetrain responsibilities, in dependency order:
    under strafing and wheel slip; the docs must say so plainly and treat
    Pinpoint (dead-wheel) odometry as the accurate option, not an upgrade
    nobody needs.
-5. **Logging.** Commanded chassis speeds, wheel speeds, pose, and heading
-   logged every loop through the module telemetry table.
+5. **Logging.** Phase 1 logs commanded chassis velocities and four wheel
+   throttles through the module telemetry table. Wheel speed feedback,
+   pose and heading logging are later work.
 6. **Simulation.** Per-wheel motor simulation feeding the same kinematics
    and odometry, so teleop and auto examples move in sim. WPILib has no
    mecanum chassis physics model; the sim model is an approximation and is
@@ -91,9 +93,9 @@ auto depends on it:
 - `stopAll` on the robot base and `stop` on every module are the safe-stop
   path; disabling the robot must not depend on opmode code remembering to
   zero outputs.
-- Current limits are configuration, applied through `A301Config`, with
-  conservative defaults. A starter must not ship defaults that can damage
-  a motor on a stalled mechanism.
+- `A301Config` sets inversion and idle mode (coast). The right side is
+  inverted by default; verify each corner on blocks. The A301 API does
+  not expose a smart current limit.
 
 ## What the reference robot deliberately is not
 

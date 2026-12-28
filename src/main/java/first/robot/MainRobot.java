@@ -1,6 +1,7 @@
 package first.robot;
 
 import first.robot.constants.RobotHardware;
+import first.robot.controls.Controls;
 import first.robot.mechanism.Drivetrain;
 import first.util.lib.robot.Robot;
 
@@ -15,11 +16,13 @@ import first.util.lib.robot.Robot;
 public class MainRobot extends Robot {
 
     public final RobotHardware hardware;
+    public final Controls controls;
     public final Drivetrain drivetrain;
 
     public MainRobot() {
         super();
         hardware = new RobotHardware();
-        drivetrain = register(new Drivetrain(hardware));
+        controls = new Controls();
+        drivetrain = register(new Drivetrain(hardware, getPeriod()));
     }
 }

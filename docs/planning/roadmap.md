@@ -23,18 +23,28 @@ Fix known layering problems and prove the skeleton:
 
 ## Phase 1 — A driving robot
 
-- Real mecanum drivetrain per `robot.md`: construction from hardware map,
-  kinematics with desaturation, robot-relative and field-relative drive,
-  default drive command, module logging.
-- `MainRobot` composition root wiring hardware, drivetrain, registration.
-- Teleop with driver gamepad bindings in `controls`, shared with a test
-  opmode.
-- Decide the hardware pattern (direct vs IO interfaces) at the start of
-  this phase, using the criteria in `decisions.md`, because drivetrain
-  sim depends on it.
-- Exit: robot drives in sim from gamepad input; drivetrain unit tests
-  cover kinematics/desaturation/sign conventions; a new reader can trace
-  stick-to-wheel in the docs.
+**Complete (2026-12-27).** Verified both teleops in the simulated Driver
+Station and gamepad input through to commanded wheel throttles. Unit tests
+cover wheel order, signs and desaturation without constructing motors.
+REVLib does not simulate A301 motion; physics is still Phase 5.
+
+1. `MainRobot` creates `RobotHardware`, `Controls` and `Drivetrain`. In
+   `./gradlew run`, assign the driver gamepad to port **1** and enable
+   `PrototypeTeleop`. Its `onStart` replaces the idle default with
+   `driveWithGamepad` for this opmode only. `Kotlin Prototype Teleop`
+   demonstrates registration only.
+2. The left stick drives forward/back and strafes; right stick right turns
+   clockwise. `Gamepad` applies the 0.1 deadband once. `gamepadVelocities`
+   maps the sticks to robot-relative `vx`, `vy` (m/s) and `omega` (rad/s).
+3. `driveRobotRelative` uses `mix` to compute wheel speeds, scale all four
+   together to fit the limit, then divide by max wheel speed. `setThrottles`
+   sends those requests directly to the A301s (see `decisions.md`).
+4. Watch `/Telemetry/Modules/Drivetrain` in NetworkTables. In front-left,
+   front-right, back-left, back-right order, full forward gives `+ + + +`,
+   strafe right `+ - - +`, and clockwise `+ - + -`. Disable to see zeros.
+
+For field-relative drive, pass `getHeading()` to `driveFieldRelative`.
+`resetHeading()` makes the current IMU yaw zero. Neither needs a teleop binding.
 
 ## Phase 2 — Pose
 

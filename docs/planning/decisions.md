@@ -50,26 +50,23 @@ Except the drivetrain, the starter implements no robot-specific features
 until a season exists to design against. Example mechanisms demonstrate
 structure only and are labeled for deletion.
 
+### Phase 1: direct hardware and open-loop throttle (2026-12-27)
+
+`Drivetrain` gets four A301s and the onboard IMU from the injected
+`HardwareMap`. Keep the mixing math independent of hardware and the motor
+writes in `setThrottles`. This keeps the example easy to trace and test
+without requiring a simulated motor or encoder feedback. REVLib does not
+simulate the A301, so desktop telemetry shows requests, not wheel motion.
+
 ## Open
 
-### Hardware pattern: direct hardware vs IO interfaces
+### Hardware pattern for drivetrain physics simulation
 
-**Question.** Do mechanisms talk to hardware directly (current style:
-`Drivetrain` holds A301s), or through AdvantageKit-style IO interfaces
-(`DrivetrainIO` with Real/Sim/Replay implementations, inputs logged as a
-struct)?
+Revisit direct hardware versus IO interfaces when building the physics
+model. A real/sim IO split could feed simulated sensors into the same drive
+API without changing opmodes, but adds files and indirection.
 
-**Why it matters.** IO interfaces make simulation and unit testing much
-stronger (sim physics and fakes plug into the same seam, replay becomes
-possible) at the cost of more files and indirection for every mechanism,
-which is real friction for a new team reading the starter. Direct hardware
-is simpler to read and matches how most FTC code is written today, but sim
-support then grows as special cases inside mechanisms.
-
-**Decide when:** the drivetrain sim work starts, because that is the first
-place the cost/benefit becomes concrete instead of theoretical.
-
-**Criteria:** Can a new programmer trace "gamepad stick to wheel voltage"
+**Criteria:** Can a new programmer trace "gamepad stick to wheel throttle"
 in under five minutes? Can an auto run end-to-end in sim without hardware
 objects? How many files does adding one motor to a mechanism touch? The
 pattern that wins on the drivetrain becomes the starter's pattern
