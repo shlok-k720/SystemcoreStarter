@@ -116,4 +116,28 @@ class BehaviorTest {
         assertEquals(2, seen.get());
         assertEquals(Integer.valueOf(6), source.map(value -> value * 2).get());
     }
+
+    @Test
+    void streamReentrantUpdateSurvivesThrowingListener() {
+        var source = Stream.source(0);
+        java.util.List<Integer> seen = new java.util.ArrayList<>();
+        source.listen(value -> {
+            if (value == 1) {
+                source.set(2);
+                throw new IllegalStateException("boom");
+            }
+        });
+        source.listen(seen::add);
+        org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalStateException.class, () -> source.set(1));
+        assertEquals(java.util.List.of(1, 2), seen);
+        assertEquals(Integer.valueOf(2), source.get());
+    }
+
+    @Test
+    void goapWorldRejectsNullFactValues() {
+        var fact = Goap.Fact.<Boolean>of("fact");
+        org.junit.jupiter.api.Assertions.assertThrows(
+                NullPointerException.class, () -> new Goap.World().set(fact, null));
+    }
 }

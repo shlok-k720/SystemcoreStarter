@@ -42,4 +42,12 @@ class PreflightTest {
         assertTrue(report.ok());
         assertEquals("Preflight OK (1 checks)", report.summary());
     }
+
+    @Test
+    void duplicateCheckNamesAreRejected() {
+        Preflight preflight = new Preflight().check("battery", () -> true, "low");
+        org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class,
+                () -> preflight.warn("battery", () -> true, "low"));
+    }
 }

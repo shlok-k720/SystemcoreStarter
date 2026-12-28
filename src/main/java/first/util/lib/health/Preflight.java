@@ -94,6 +94,7 @@ public final class Preflight {
 
     /** A check with full control over its result. */
     public Preflight add(String name, Supplier<Result> check) {
+        requireUnique(name);
         checks.add(new Check(
                 Objects.requireNonNull(name, "name"),
                 Level.FAIL,
@@ -103,11 +104,18 @@ public final class Preflight {
 
     private Preflight add(String name, Level failLevel, BooleanSupplier passes, String message) {
         Objects.requireNonNull(name, "name");
+        requireUnique(name);
         Objects.requireNonNull(passes, "passes");
         checks.add(new Check(name, failLevel, () -> passes.getAsBoolean()
                 ? new Result(name, Level.PASS, "")
                 : new Result(name, failLevel, message)));
         return this;
+    }
+
+    private void requireUnique(String name) {
+        if (checks.stream().anyMatch(check -> check.name().equals(name))) {
+            throw new IllegalArgumentException("duplicate preflight check name: " + name);
+        }
     }
 
     /** Run every check once, in registration order. */

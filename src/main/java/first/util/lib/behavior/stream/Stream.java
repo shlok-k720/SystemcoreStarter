@@ -89,6 +89,7 @@ public interface Stream<T> extends Supplier<T> {
         }
 
         private boolean notifying;
+        private RuntimeException pendingFailure;
         private final java.util.ArrayDeque<T> pending = new java.util.ArrayDeque<>();
 
         /**
@@ -118,8 +119,14 @@ public interface Stream<T> extends Supplier<T> {
                                 }
                             }
                         }
-                        if (firstFailure != null) {
+                        if (firstFailure != null && pending.isEmpty()) {
                             throw firstFailure;
+                        }
+                        // A queued reentrant update is never dropped, even
+                        // when a listener threw; it is delivered next, and
+                        // the failure surfaces once the queue is drained.
+                        if (firstFailure != null && pendingFailure == null) {
+                            pendingFailure = firstFailure;
                         }
                     }
                     if (pending.isEmpty()) {
@@ -127,9 +134,12 @@ public interface Stream<T> extends Supplier<T> {
                     }
                     next = pending.poll();
                 }
+                if (pendingFailure != null) {
+                    throw pendingFailure;
+                }
             } finally {
                 notifying = false;
-                pending.clear();
+                pendingFailure = null;
             }
         }
 

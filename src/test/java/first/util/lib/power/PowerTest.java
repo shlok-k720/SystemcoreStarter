@@ -52,4 +52,12 @@ class PowerTest {
         power.update();
         assertEquals(Power.State.OK, power.state());
     }
+
+    @Test
+    void nonFiniteVoltageFailsSafe() {
+        var volts = new AtomicReference<>(Double.POSITIVE_INFINITY);
+        Power power = new Power(Power.Config.defaults(), volts::get);
+        power.update();
+        assertEquals(Power.State.CRITICAL, power.state());
+    }
 }

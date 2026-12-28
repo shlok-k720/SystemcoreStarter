@@ -70,7 +70,10 @@ public final class Goap {
         private final Map<Fact<?>, Object> values = new HashMap<>();
 
         public <T> World set(Fact<T> fact, T value) {
-            values.put(Objects.requireNonNull(fact, "fact"), value);
+            // Null is indistinguishable from an unset fact; reject it.
+            values.put(
+                    Objects.requireNonNull(fact, "fact"),
+                    Objects.requireNonNull(value, "value"));
             return this;
         }
 
@@ -269,7 +272,11 @@ public final class Goap {
                     return;
                 }
             }
-            onOutcome.accept(Outcome.MAX_ACTIONS);
+            // The final allowed action may have reached the goal.
+            World current = Objects.requireNonNull(world.get(), "world supplier returned null");
+            onOutcome.accept(current.satisfiesAll(goalCopy)
+                    ? Outcome.GOAL_REACHED
+                    : Outcome.MAX_ACTIONS);
         }).named(name);
     }
 

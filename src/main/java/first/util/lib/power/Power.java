@@ -153,7 +153,8 @@ public final class Power {
     }
 
     private State nextState(double volts) {
-        if (Double.isNaN(volts)) {
+        if (!Double.isFinite(volts)) {
+            // A broken reading must not read as a healthy battery.
             return State.CRITICAL;
         }
         return switch (state) {
