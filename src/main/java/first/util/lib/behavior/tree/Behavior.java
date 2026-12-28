@@ -236,7 +236,12 @@ public final class Behavior {
             super(children);
         }
 
+        // Bounded loop: it only advances past finished children and returns
+        // on RUNNING, so it cannot starve the scheduler. No yield belongs
+        // here; ticking is one loop iteration of the tree command, which
+        // yields between ticks.
         @Override
+        @SuppressWarnings("WPILib.CoroutineYieldInLoop")
         public Status tick(Coroutine coroutine) {
             while (index < children.size()) {
                 Status status = children.get(index).tick(coroutine);
@@ -265,7 +270,12 @@ public final class Behavior {
             super(children);
         }
 
+        // Bounded loop: it only advances past finished children and returns
+        // on RUNNING, so it cannot starve the scheduler. No yield belongs
+        // here; ticking is one loop iteration of the tree command, which
+        // yields between ticks.
         @Override
+        @SuppressWarnings("WPILib.CoroutineYieldInLoop")
         public Status tick(Coroutine coroutine) {
             while (index < children.size()) {
                 Status status = children.get(index).tick(coroutine);
