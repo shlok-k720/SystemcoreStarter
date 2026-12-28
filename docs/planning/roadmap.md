@@ -68,6 +68,10 @@ For field-relative drive, pass `getHeading()` to `driveFieldRelative`.
 
 ## Phase 4 — Differentiators
 
+Status: first slice built early (behavior trees, GOAP, streams, power/
+brownout budget, preflight checker, all lib-only with tests). Remaining:
+worked robot example, running-node telemetry, on-robot threshold tuning.
+
 - Health/preflight utility: checks before enable, reported in telemetry
   and Driver Station, with robot-level thresholds.
 - Power/brownout policy: staged load shedding with documented order and
