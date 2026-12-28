@@ -18,22 +18,15 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.concurrent.CopyOnWriteArrayList;
 
-import first.robot.MainRobot;
-
 /**
- * The methods in this class are called automatically as described in the OpModeRobot documentation.
- * OpMode classes anywhere in the package (or sub-packages) where this class is located are
- * automatically registered to display in the Driver Station. If you change the name of this class
- * or the package after creating this project, you must also update the Main.java file in the
- * project.
+ * Base class for the robot program. The concrete subclass (in robot code, constructed by
+ * {@code first.Main}) is the composition root; this library class must never reference it.
+ * OpMode classes in the concrete subclass's package or sub-packages are automatically
+ * registered to display in the Driver Station.
  */
 public abstract class Robot extends OpModeRobot {
 
   public static final String TELEMETRY_ROOT = "Modules";
-
-  public static Robot createCurrent() {
-    return new MainRobot();
-  }
 
   /**
    * This function is run when the robot is first started up and should be used for any

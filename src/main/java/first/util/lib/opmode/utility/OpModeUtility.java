@@ -2,7 +2,7 @@ package first.util.lib.opmode.utility;
 
 import org.wpilib.telemetry.TelemetryTable;
 
-import first.util.context.Context;
+import first.util.lib.opmode.Context;
 
 public interface OpModeUtility {
     /** Priority for utilities that everything else depends on, such as {@link ClockUtility}. */

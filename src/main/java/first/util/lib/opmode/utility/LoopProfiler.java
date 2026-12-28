@@ -9,7 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import first.util.context.Context;
+import first.util.lib.opmode.Context;
 
 public final class LoopProfiler implements OpModeUtility {
     private static final int WINDOW = 20;

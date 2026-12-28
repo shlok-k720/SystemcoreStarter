@@ -5,7 +5,7 @@ import org.wpilib.driverstation.RobotState;
 import org.wpilib.system.RobotController;
 import org.wpilib.telemetry.TelemetryTable;
 
-import first.util.context.Context;
+import first.util.lib.opmode.Context;
 
 /**
  * Logs robot and match status: opmode, alliance, station, match time, voltage and brownout.

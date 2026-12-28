@@ -1,7 +1,7 @@
 package first.util.lib.opmode.utility;
 
 import java.util.function.LongSupplier;
-import first.util.context.Context;
+import first.util.lib.opmode.Context;
 import org.wpilib.system.Timer;
 import org.wpilib.telemetry.TelemetryTable;
 

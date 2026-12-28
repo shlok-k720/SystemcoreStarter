@@ -10,7 +10,7 @@ import first.util.lib.opmode.utility.ClockUtility;
 import first.util.lib.opmode.utility.LoopProfiler;
 import first.util.lib.opmode.utility.OpModeUtility;
 import first.util.lib.opmode.utility.StatusUtility;
-import first.util.context.Context;
+import first.util.lib.opmode.Context;
 import org.wpilib.driverstation.DriverStationErrors;
 import org.wpilib.framework.OpModeRobot;
 import org.wpilib.opmode.PeriodicOpMode;
